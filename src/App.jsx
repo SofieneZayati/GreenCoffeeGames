@@ -6,17 +6,11 @@ import LoginPage from "./components/LoginPage";
 import ViewErrorBoundary from "./components/ViewErrorBoundary";
 import { usePersistentState } from "./hooks";
 import { authenticate, getAccount, getRoleConfig } from "./data/auth";
-import {
-  automationRules,
-  menuItemsSeed,
-  ordersSeed,
-  reservationsSeed,
-  tablesSeed,
-} from "./data/demoData";
+import { menuItemsSeed, ordersSeed, tablesSeed } from "./data/demoData";
 import Overview from "./views/Overview";
-import { FloorView, MenuView, OrdersView, ReservationsView } from "./views/Operations";
+import { FloorView, MenuView, OrdersView } from "./views/Operations";
 import { CustomersView, InsightsView, MarketingView } from "./views/Growth";
-import { AutomationView, ExperiencesView, SettingsView } from "./views/Tools";
+import { ExperiencesView, SettingsView } from "./views/Tools";
 import { StaffLanguageProvider, useStaffLanguage } from "./context/StaffLanguageContext";
 
 const CustomerPortal = lazy(() => import("./views/CustomerPortal"));
@@ -37,12 +31,10 @@ const viewTitles = {
   overview: "Overview",
   orders: "Live orders",
   menu: "Menu & QR",
-  reservations: "Reservations",
   floor: "Floor plan",
   customers: "Customers & loyalty",
   marketing: "Campaigns & feedback",
   insights: "Insights",
-  automation: "AI & automation",
   experiences: "Games & events",
   settings: "Platform setup",
 };
@@ -122,9 +114,7 @@ function Workspace({ account, onLogout, onSwitchAccount }) {
   const [theme, setTheme] = usePersistentState("green-os-theme", "light");
   const [orders, setOrders] = usePersistentState("green-os-orders-v2", ordersSeed);
   const [menuItems, setMenuItems] = usePersistentState("green-os-menu-v4", menuItemsSeed);
-  const [reservations, setReservations] = usePersistentState("green-os-reservations", reservationsSeed);
-  const [tables, setTables] = usePersistentState("green-os-tables-v3", tablesSeed);
-  const [automations, setAutomations] = usePersistentState("green-os-automations", automationRules);
+  const [tables, setTables] = usePersistentState("green-os-tables-v4", tablesSeed);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -240,14 +230,6 @@ function Workspace({ account, onLogout, onSwitchAccount }) {
     showToast(t("toast.menuUpdated", { en: "Menu availability updated", fr: "Disponibilité de la carte mise à jour" }));
   }
 
-  function updateReservation(reservationId, status) {
-    if (!canManage) return showToast(t("toast.reservationAccess", { en: "Reservation changes require manager access", fr: "La modification des réservations nécessite un accès responsable" }));
-    setReservations((current) => current.map((item) => item.id === reservationId ? { ...item, status } : item));
-    showToast(status === "confirmed"
-      ? t("toast.reservationConfirmed", { en: "Reservation confirmed and guest notified", fr: "Réservation confirmée et client informé" })
-      : t("toast.reservationDeclined", { en: "Reservation declined and guest notified", fr: "Réservation refusée et client informé" }));
-  }
-
   function updateTable(tableId, status) {
     if (!canManage) return showToast(t("toast.tableAccess", { en: "Table controls require manager access", fr: "Les commandes de table nécessitent un accès responsable" }));
     const closingTable = status === "available" || status === "cleaning";
@@ -265,10 +247,30 @@ function Workspace({ account, onLogout, onSwitchAccount }) {
       : t("toast.tableStatus", { en: "{{table}} marked {{status}} • guests can start ordering by scanning its QR", fr: "{{table}} marquée {{status}} • les clients peuvent commander en scannant son QR" }, { table: tableId, status }));
   }
 
-  function toggleAutomation(ruleId) {
-    if (!canManage) return showToast(t("toast.automationAccess", { en: "Automation controls require manager access", fr: "Les automatisations nécessitent un accès responsable" }));
-    setAutomations((current) => current.map((item) => item.id === ruleId ? { ...item, active: !item.active } : item));
-    showToast(t("toast.automationUpdated", { en: "Automation updated", fr: "Automatisation mise à jour" }));
+  function moveTable(tableId, x, y) {
+    if (!canManage) return;
+    setTables((current) => current.map((table) => table.id === tableId ? { ...table, x, y } : table));
+  }
+
+  function addTable() {
+    if (!canManage) return;
+    setTables((current) => {
+      const used = new Set(current.map((table) => table.id));
+      let number = 1;
+      while (used.has(`T${String(number).padStart(2, "0")}`)) number += 1;
+      const id = `T${String(number).padStart(2, "0")}`;
+      return [...current, { id, seats: 4, status: "available", zone: "Customer seating", kind: "standard", x: 52, y: 52, sessionActive: false }];
+    });
+  }
+
+  function removeTable(tableId) {
+    if (!canManage) return;
+    setTables((current) => current.filter((table) => table.id !== tableId));
+  }
+
+  function resetFloorLayout() {
+    if (!canManage) return;
+    setTables(tablesSeed.map((table) => ({ ...table })));
   }
 
   function handleQuickSubmit(type, form) {
@@ -301,11 +303,6 @@ function Workspace({ account, onLogout, onSwitchAccount }) {
       setMenuItems((current) => [item, ...current]);
       showToast(t("toast.menuAdded", { en: "{{name}} added to the menu", fr: "{{name}} ajouté à la carte" }, { name: locale === "fr" ? item.nameFr : item.name }));
       navigate("menu");
-    } else if (type === "reservation") {
-      const initials = (form.name || "New Guest").split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
-      setReservations((current) => [{ id: Date.now(), name: form.name || "New guest", initials, time: form.time || "12:00", date: form.date || "Today", guests: Number(form.guests) || 2, table: "—", status: "pending", note: "Added manually", phone: form.phone || "+216 —" }, ...current]);
-      showToast(t("toast.reservationAdded", { en: "Reservation added to the inbox", fr: "Réservation ajoutée à la boîte de réception" }));
-      navigate("reservations");
     } else if (type === "campaign") {
       showToast(t("toast.campaignSaved", { en: "{{channel}} campaign saved as a draft", fr: "Campagne {{channel}} enregistrée comme brouillon" }, { channel: form.channel }));
       navigate("marketing");
@@ -321,15 +318,13 @@ function Workspace({ account, onLogout, onSwitchAccount }) {
   switch (activeView) {
     case "orders": content = <OrdersView orders={orders} onAdvanceOrder={advanceOrder} onQuick={openQuick} account={account} canCreateOrder={canManage} canAdvanceOrder={canAdvanceOrder} canViewFinancials={canManage} initialDisplay={isBarista ? "kds" : "board"} />; break;
     case "menu": content = <MenuView menuItems={menuItems} onToggleMenuItem={toggleMenuItem} onQuick={openQuick} onPreview={() => setPreviewOpen(true)} canEdit={canManage} canAdd={canManage} canPreview={canManage} canToggleAvailability={canManage || isBarista} />; break;
-    case "reservations": content = <ReservationsView reservations={reservations} onUpdateReservation={updateReservation} onQuick={openQuick} canExport={canManage} />; break;
-    case "floor": content = <FloorView tables={tables} onUpdateTable={updateTable} onQuick={openQuick} canEditLayout={canManage} canGenerateQr={canManage} />; break;
+    case "floor": content = <FloorView tables={tables} onUpdateTable={updateTable} onMoveTable={moveTable} onAddTable={addTable} onRemoveTable={removeTable} onResetLayout={resetFloorLayout} onQuick={openQuick} canEditLayout={canManage} canGenerateQr={canManage} />; break;
     case "customers": content = <CustomersView onQuick={openQuick} />; break;
     case "marketing": content = <MarketingView onQuick={openQuick} />; break;
     case "insights": content = <InsightsView showToast={showToast} />; break;
-    case "automation": content = <AutomationView automations={automations} onToggleAutomation={toggleAutomation} showToast={showToast} />; break;
     case "experiences": content = <ExperiencesView onQuick={openQuick} />; break;
     case "settings": content = <SettingsView theme={theme} onToggleTheme={() => setTheme(theme === "dark" ? "light" : "dark")} onPreview={() => setPreviewOpen(true)} showToast={showToast} />; break;
-    default: content = <Overview orders={orders} tables={tables} reservations={reservations} onAdvanceOrder={advanceOrder} onNavigate={navigate} onQuick={openQuick} showToast={showToast} account={account} />;
+    default: content = <Overview orders={orders} tables={tables} onAdvanceOrder={advanceOrder} onNavigate={navigate} onQuick={openQuick} showToast={showToast} account={account} />;
   }
 
   return (
@@ -345,7 +340,7 @@ function Workspace({ account, onLogout, onSwitchAccount }) {
       <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} onNavigate={navigate} onQuick={openQuick} allowedViews={allowedViews} allowedQuickActions={allowedQuickActions} />
       <NotificationDrawer open={notificationsOpen} onClose={() => setNotificationsOpen(false)} onNavigate={navigate} unread={unreadNotifications} onMarkRead={() => { setUnreadNotifications(0); showToast(t("toast.notificationsRead", { en: "All notifications marked as read", fr: "Toutes les notifications sont marquées comme lues" })); }} allowedViews={allowedViews} />
       {canManage && <CustomerPreview open={previewOpen} onClose={() => setPreviewOpen(false)} menuItems={menuItems} />}
-      {quickType && <QuickCreateModal type={quickType} initialValues={quickDefaults} menuItems={menuItems} onClose={() => { setQuickType(null); setQuickDefaults({}); }} onSubmit={handleQuickSubmit} />}
+      {quickType && <QuickCreateModal type={quickType} initialValues={quickDefaults} menuItems={menuItems} tables={tables} onClose={() => { setQuickType(null); setQuickDefaults({}); }} onSubmit={handleQuickSubmit} />}
       <div className={`toast${toast ? " show" : ""}`} role="status" aria-live="polite"><CheckCircle2 size={17} />{toast}</div>
     </div>
   );

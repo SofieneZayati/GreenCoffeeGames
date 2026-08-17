@@ -43,7 +43,7 @@ import {
   Timer,
   X,
 } from "lucide-react";
-import { events, gamesSeed, menuItemsSeed, ordersSeed, reservationsSeed, tablesSeed } from "../data/demoData";
+import { events, gamesSeed, menuItemsSeed, ordersSeed, tablesSeed } from "../data/demoData";
 import { usePersistentState } from "../hooks";
 import { Avatar, Badge, BrandMark, Button, IconButton, Progress, SectionTitle } from "../components/ui";
 import "../styles/customer-experience.css";
@@ -52,7 +52,6 @@ const customerTabs = [
   { id: "menu", label: "Menu", labelFr: "Menu", icon: Coffee },
   { id: "orders", label: "My orders", labelFr: "Mes commandes", icon: ShoppingBag },
   { id: "rewards", label: "Rewards", labelFr: "Récompenses", icon: Gift },
-  { id: "reservations", label: "Bookings", labelFr: "Réservations", icon: CalendarDays },
   { id: "events", label: "Events", labelFr: "Événements", icon: Gamepad2 },
   { id: "profile", label: "Profile", labelFr: "Profil", icon: UserRound },
 ];
@@ -351,8 +350,7 @@ export default function CustomerPortal({ account, onLogout, onSwitchAccount }) {
   const [locale, setLocale] = usePersistentState("green-customer-language", "en");
   const [menuItems] = usePersistentState("green-os-menu-v4", menuItemsSeed);
   const [orders, setOrders] = usePersistentState("green-os-orders-v2", ordersSeed);
-  const [reservations, setReservations] = usePersistentState("green-os-reservations", reservationsSeed);
-  const [tables, setTables] = usePersistentState("green-os-tables-v3", tablesSeed);
+  const [tables, setTables] = usePersistentState("green-os-tables-v4", tablesSeed);
   const [games, setGames] = usePersistentState("green-os-games-v1", gamesSeed);
   const [cart, setCart] = usePersistentState(`green-customer-cart-v2-${account.id}`, {});
   const [cartOpen, setCartOpen] = useState(false);
@@ -552,7 +550,6 @@ export default function CustomerPortal({ account, onLogout, onSwitchAccount }) {
   const renderContent = () => {
     if (activeTab === "orders") return <CustomerOrders orders={customerOrders} onBrowse={() => setActiveTab("menu")} locale={locale} />;
     if (activeTab === "rewards") return <CustomerRewards account={account} notify={notify} locale={locale} />;
-    if (activeTab === "reservations") return <CustomerReservations account={account} reservations={reservations} setReservations={setReservations} notify={notify} onOpenGames={() => setGamesOpen(true)} locale={locale} />;
     if (activeTab === "events") return <CustomerEvents notify={notify} onOpenGames={() => setGamesOpen(true)} locale={locale} />;
     if (activeTab === "profile") return <CustomerProfile account={account} onSwitchAccount={onSwitchAccount} onLogout={onLogout} notify={notify} locale={locale} favoriteItems={activeItems.filter((item) => favoriteIds.includes(item.id))} onToggleFavorite={toggleFavorite} orders={customerOrders} onOpenFavorite={(item) => { setActiveTab("menu"); setProductOpen(item); }} onBrowseMenu={() => setActiveTab("menu")} />;
     return (

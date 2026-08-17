@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   BarChart3,
   Bell,
-  CalendarDays,
   ChevronDown,
   Coffee,
   ExternalLink,
@@ -17,7 +16,6 @@ import {
   Search,
   Settings,
   ShoppingBag,
-  Sparkles,
   Sun,
   UserRoundCog,
   UsersRound,
@@ -37,7 +35,6 @@ export const navigation = [
       { id: "overview", label: "Overview", labelKey: "view.overview", icon: LayoutDashboard },
       { id: "orders", label: "Live orders", labelKey: "view.orders", icon: ShoppingBag, badge: "5" },
       { id: "menu", label: "Menu & QR", labelKey: "view.menu", icon: Coffee },
-      { id: "reservations", label: "Reservations", labelKey: "view.reservations", icon: CalendarDays, badge: "2" },
       { id: "floor", label: "Floor plan", labelKey: "view.floor", icon: Grid2X2 },
     ],
   },
@@ -54,7 +51,6 @@ export const navigation = [
     label: "Experience",
     labelKey: "nav.experience",
     items: [
-      { id: "automation", label: "AI & automation", labelKey: "view.automation", icon: Sparkles, glow: true },
       { id: "experiences", label: "Games & events", labelKey: "view.experiences", icon: Gamepad2 },
       { id: "settings", label: "Platform setup", labelKey: "view.settings", icon: Settings },
     ],

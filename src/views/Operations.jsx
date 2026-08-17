@@ -32,6 +32,7 @@ import {
   Plus,
   QrCode,
   ReceiptText,
+  RotateCcw,
   Search,
   Send,
   Settings2,
@@ -717,7 +718,7 @@ function sessionMinutesRemaining(expiresAt, now) {
   return Math.max(0, Math.ceil((expiry - now) / 60_000));
 }
 
-export function FloorView({ tables, onUpdateTable, onQuick, canEditLayout = true, canGenerateQr = true }) {
+export function FloorView({ tables, onUpdateTable, onMoveTable, onAddTable, onRemoveTable, onResetLayout, onQuick, canEditLayout = true, canGenerateQr = true }) {
   const { locale } = useStaffLanguage();
   const isFr = locale === "fr";
   const [selectedId, setSelectedId] = useState(() => tables[2]?.id || tables[0]?.id || null);
@@ -726,6 +727,7 @@ export function FloorView({ tables, onUpdateTable, onQuick, canEditLayout = true
   const [zoom, setZoom] = useState(100);
   const [layoutEditing, setLayoutEditing] = useState(false);
   const [notice, setNotice] = useState("");
+  const [draggingId, setDraggingId] = useState(null);
   const selected = tables.find((table) => table.id === selectedId) || tables[0] || null;
   const filtered = zone === "all" ? tables : tables.filter((table) => floorTableKind(table) === zone);
   const occupied = tables.filter((table) => ["occupied", "ordering"].includes(table.status)).length;
@@ -760,6 +762,57 @@ export function FloorView({ tables, onUpdateTable, onQuick, canEditLayout = true
     onQuick("order", { table: selected.id });
   }
 
+  function startTableDrag(event, table) {
+    if (!layoutEditing) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDraggingId(table.id);
+    setSelectedId(table.id);
+  }
+
+  function dragTable(event, table) {
+    if (!layoutEditing || draggingId !== table.id) return;
+    const canvas = event.currentTarget.closest(".floor-canvas");
+    if (!canvas) return;
+    const bounds = canvas.getBoundingClientRect();
+    const x = Math.max(4, Math.min(96, ((event.clientX - bounds.left) / bounds.width) * 100));
+    const y = Math.max(4, Math.min(96, ((event.clientY - bounds.top) / bounds.height) * 100));
+    onMoveTable(table.id, Number(x.toFixed(2)), Number(y.toFixed(2)));
+  }
+
+  function finishTableDrag(event, table) {
+    if (draggingId !== table.id) return;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    setDraggingId(null);
+    setNotice(`${table.id} moved. The new position has been saved.`);
+  }
+
+  function addLayoutTable() {
+    const used = new Set(tables.map((table) => table.id));
+    let number = 1;
+    while (used.has(`T${String(number).padStart(2, "0")}`)) number += 1;
+    setSelectedId(`T${String(number).padStart(2, "0")}`);
+    onAddTable();
+    setZone("all");
+    setNotice(isFr ? "Nouvelle table ajoutée. Faites-la glisser à sa place." : "New table added. Drag it into place.");
+  }
+
+  function removeSelectedTable() {
+    if (!selected) return;
+    const removedId = selected.id;
+    onRemoveTable(removedId);
+    const remaining = tables.filter((table) => table.id !== removedId);
+    setSelectedId(remaining[0]?.id || null);
+    setNotice(isFr ? `${removedId} supprimée du plan.` : `${removedId} removed from the floor plan.`);
+  }
+
+  function resetLayout() {
+    onResetLayout();
+    setZone("all");
+    setSelectedId("T01");
+    setNotice(isFr ? "Le plan par défaut a été restauré." : "The default floor layout has been restored.");
+  }
+
   const actionLabel = selected?.status === "cleaning"
     ? (isFr ? "Marquer la table prête" : "Mark table ready")
     : sessionOpen
@@ -775,10 +828,10 @@ export function FloorView({ tables, onUpdateTable, onQuick, canEditLayout = true
         actions={<>{canEditLayout && <Button variant="secondary" icon={Settings2} onClick={() => { setLayoutEditing((current) => !current); setNotice(layoutEditing ? "Layout mode closed." : "Layout editing mode enabled."); }}>{layoutEditing ? (isFr ? "Terminer le plan" : "Finish layout") : (isFr ? "Modifier le plan" : "Edit layout")}</Button>}{canGenerateQr && <Button icon={QrCode} onClick={() => onQuick("qr")}>{isFr ? "QR de table" : "Table QR"}</Button>}</>}
       />
       {notice && <div className="admin-notice" role="status"><Check size={16} /><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Dismiss message"><X size={15} /></button></div>}
+      {layoutEditing && <div className="layout-edit-bar"><span><Settings2 size={17} /><strong>{isFr ? "Mode modification" : "Layout editing"}</strong><small>{isFr ? "Faites glisser une table pour la déplacer. Les modifications sont enregistrées automatiquement." : "Drag any table to move it. Changes save automatically."}</small></span><div><Button size="small" variant="secondary" icon={RotateCcw} onClick={resetLayout}>{isFr ? "Plan par défaut" : "Reset default"}</Button><Button size="small" icon={Plus} onClick={addLayoutTable}>{isFr ? "Ajouter une table" : "Add table"}</Button><Button size="small" variant="danger" icon={Trash2} disabled={!selected} onClick={removeSelectedTable}>{isFr ? "Supprimer la sélection" : "Remove selected"}</Button></div></div>}
       <section className="floor-summary">
         <div><span><i className="available" />Available</span><strong>{tables.filter((item) => item.status === "available").length}</strong></div>
         <div><span><i className="occupied" />Occupied</span><strong>{occupied}</strong></div>
-        <div><span><i className="reserved" />Reserved</span><strong>{tables.filter((item) => item.status === "reserved").length}</strong></div>
         <div><span><i className="cleaning" />Needs reset</span><strong>{tables.filter((item) => item.status === "cleaning").length}</strong></div>
         <div className="occupancy-total"><span>Current occupancy</span><strong>{tables.length ? Math.round((occupied / tables.length) * 100) : 0}%</strong><Progress value={tables.length ? (occupied / tables.length) * 100 : 0} /></div>
       </section>
@@ -807,6 +860,11 @@ export function FloorView({ tables, onUpdateTable, onQuick, canEditLayout = true
                       className={`floor-table ${kind === "pc" ? `pc-table ${table.orientation || "horizontal"}` : "standard-table"} ${table.status}${selected?.id === table.id ? " selected" : ""}`}
                       style={{ left: `${table.x}%`, top: `${table.y}%` }}
                       onClick={() => setSelectedId(table.id)}
+                      onPointerDown={(event) => startTableDrag(event, table)}
+                      onPointerMove={(event) => dragTable(event, table)}
+                      onPointerUp={(event) => finishTableDrag(event, table)}
+                      onPointerCancel={(event) => finishTableDrag(event, table)}
+                      data-dragging={draggingId === table.id ? "true" : undefined}
                       aria-label={`${table.id}, ${kind === "pc" ? (isFr ? "longue table PC" : "long PC table") : (isFr ? "table standard" : "standard table")}, ${isFr ? operationsFr[floorStatusLabel[table.status]] || floorStatusLabel[table.status] : floorStatusLabel[table.status]}, ${detail}`}
                     >
                       <span className={`floor-table-status ${table.status}`} aria-hidden="true" />
@@ -824,7 +882,7 @@ export function FloorView({ tables, onUpdateTable, onQuick, canEditLayout = true
             </div>
           </div>
           <div className="floor-map-legend" aria-label="Floor plan legend">
-            <div className="floor-legend-group"><strong>Table status</strong><span><i className="legend-status available" />Available</span><span><i className="legend-status occupied" />In use</span><span><i className="legend-status reserved" />Reserved</span><span><i className="legend-status cleaning" />Reset</span></div>
+            <div className="floor-legend-group"><strong>Table status</strong><span><i className="legend-status available" />Available</span><span><i className="legend-status occupied" />In use</span><span><i className="legend-status cleaning" />Reset</span></div>
             <div className="floor-legend-group"><strong>{isFr ? "Plan" : "Map"}</strong><span><i className="legend-fixture standard" />{isFr ? "Table standard" : "Standard table"}</span><span><i className="legend-fixture pc" />{isFr ? "Longue table PC" : "Long PC table"}</span><span><i className="legend-fixture service" />{isFr ? "Comptoir de service" : "Service counter"}</span><span><i className="legend-fixture kitchen" />{isFr ? "Cuisine" : "Kitchen"}</span><span><i className="legend-fixture kids" />{isFr ? "Parc enfants" : "Kids park"}</span></div>
           </div>
         </Card>

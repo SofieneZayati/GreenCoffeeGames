@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Bell,
-  CalendarDays,
   Check,
   ChevronRight,
   Coffee,
@@ -59,7 +58,6 @@ export function SearchPalette({ open, onClose, onNavigate, onQuick, allowedViews
   const quickItems = [
     { id: "quick-order", actionId: "order", label: t("search.addOrder", { en: "Add a counter order", fr: "Ajouter une commande comptoir" }), subtitle: t("view.orders", "Live orders"), icon: ShoppingBag, action: () => onQuick("order") },
     { id: "quick-menu", actionId: "menu", label: t("search.addMenu", { en: "Add a menu item", fr: "Ajouter un article" }), subtitle: t("view.menu", "Menu & QR"), icon: Plus, action: () => onQuick("menu") },
-    { id: "quick-res", actionId: "reservation", label: t("search.addReservation", { en: "Create a reservation", fr: "Créer une réservation" }), subtitle: t("view.reservations", "Reservations"), icon: CalendarDays, action: () => onQuick("reservation") },
     { id: "quick-campaign", actionId: "campaign", label: t("search.addCampaign", { en: "Launch a campaign", fr: "Lancer une campagne" }), subtitle: t("view.marketing", "Campaigns"), icon: Megaphone, action: () => onQuick("campaign") },
     { id: "quick-qr", actionId: "qr", label: t("search.addQr", { en: "Generate a table QR", fr: "Générer un QR de table" }), subtitle: t("view.floor", "Floor plan"), icon: QrCode, action: () => onQuick("qr") },
   ].filter((item) => allowedQuickActions.includes(item.actionId));
@@ -94,7 +92,6 @@ export function SearchPalette({ open, onClose, onNavigate, onQuick, allowedViews
 
 const notifications = [
   { destination: "orders", icon: ShoppingBag, tone: "blue", title: "New QR order • Table 08", titleFr: "Nouvelle commande QR • Table 08", copy: "3 items • 22 DT • Paid online", copyFr: "3 articles • 22 DT • Payée en ligne", time: "2 min" },
-  { destination: "reservations", icon: CalendarDays, tone: "violet", title: "Reservation needs approval", titleFr: "Réservation à approuver", copy: "Mehdi Ben Salem • 2 guests at 13:00", copyFr: "Mehdi Ben Salem • 2 personnes à 13h00", time: "8 min" },
   { destination: "menu", icon: Coffee, tone: "orange", title: "Tiramisu is running low", titleFr: "Le tiramisu est bientôt épuisé", copy: "7 portions left • below your par level of 10", copyFr: "7 portions restantes • seuil prévu : 10", time: "21 min" },
   { destination: "marketing", icon: Star, tone: "green", title: "A new 5-star review", titleFr: "Un nouvel avis 5 étoiles", copy: "“The iced coffee was perfect…”", copyFr: "« Le café glacé était parfait… »", time: "1 h" },
 ];
@@ -119,7 +116,7 @@ export function NotificationDrawer({ open, onClose, onNavigate, unread = 3, onMa
             </button>
           ))}
           {tab === "inbox" && visibleNotifications.length === 0 && <div className="palette-empty"><Bell size={24} /><strong>{t("notifications.none", { en: "No notifications for this role", fr: "Aucune notification pour ce rôle" })}</strong><span>{t("notifications.clear", { en: "Your focused inbox is clear.", fr: "Votre boîte de réception est à jour." })}</span></div>}
-          {tab === "activity" && <div className="notification-activity"><article><span className="notification-icon green"><Check size={17} /></span><span><strong>{t("activity.orderAccepted", { en: "Table 08 order accepted", fr: "Commande de la table 08 acceptée" })}</strong><small>{t("activity.managerReview", { en: "Manager review • 4 minutes ago", fr: "Validation responsable • il y a 4 minutes" })}</small></span></article><article><span className="notification-icon violet"><UsersRound size={17} /></span><span><strong>{t("activity.reservationUpdated", { en: "Reservation updated", fr: "Réservation mise à jour" })}</strong><small>{t("activity.reservationTime", { en: "Yasmine Trabelsi • 18 minutes ago", fr: "Yasmine Trabelsi • il y a 18 minutes" })}</small></span></article><article><span className="notification-icon orange"><Coffee size={17} /></span><span><strong>{t("activity.menuChanged", { en: "Menu availability changed", fr: "Disponibilité de la carte modifiée" })}</strong><small>{t("activity.menuTime", { en: "Tiramisu • 36 minutes ago", fr: "Tiramisu • il y a 36 minutes" })}</small></span></article></div>}
+          {tab === "activity" && <div className="notification-activity"><article><span className="notification-icon green"><Check size={17} /></span><span><strong>{t("activity.orderAccepted", { en: "Table 08 order accepted", fr: "Commande de la table 08 acceptée" })}</strong><small>{t("activity.managerReview", { en: "Manager review • 4 minutes ago", fr: "Validation responsable • il y a 4 minutes" })}</small></span></article><article><span className="notification-icon orange"><Coffee size={17} /></span><span><strong>{t("activity.menuChanged", { en: "Menu availability changed", fr: "Disponibilité de la carte modifiée" })}</strong><small>{t("activity.menuTime", { en: "Tiramisu • 36 minutes ago", fr: "Tiramisu • il y a 36 minutes" })}</small></span></article></div>}
         </div>
         <footer>{tab === "inbox" ? <Button variant="secondary" onClick={onMarkRead}>{unread ? t("notifications.markRead", { en: "Mark all as read", fr: "Tout marquer comme lu" }) : t("notifications.inboxClear", { en: "Inbox is clear", fr: "Boîte de réception à jour" })}</Button> : <span className="activity-caption">{t("activity.caption", { en: "Activity updates as actions are completed.", fr: "L’activité se met à jour à mesure que les actions sont terminées." })}</span>}</footer>
       </aside>
@@ -128,7 +125,7 @@ export function NotificationDrawer({ open, onClose, onNavigate, unread = 3, onMa
   );
 }
 
-export function QuickCreateModal({ type, onClose, onSubmit, initialValues = {}, menuItems = [] }) {
+export function QuickCreateModal({ type, onClose, onSubmit, initialValues = {}, menuItems = [], tables = [] }) {
   const { locale, t } = useStaffLanguage();
   const availableItems = menuItems.filter((item) => item.active);
   const [form, setForm] = useState({ name: "", nameFr: "", description: "", descriptionFr: "", price: "", category: "Coffee", date: "", time: "", guests: "2", phone: "", audience: "Loyal regulars", channel: "WhatsApp", table: "T01", item: availableItems[0]?.name || "Espresso", quantity: "1", payment: "Pay at cashier", note: "", ...initialValues });
@@ -136,7 +133,6 @@ export function QuickCreateModal({ type, onClose, onSubmit, initialValues = {}, 
   const config = {
     order: { title: t("quick.order.title", { en: "New counter order", fr: "Nouvelle commande comptoir" }), description: t("quick.order.description", { en: "Add a staff-entered ticket directly to the live order board.", fr: "Ajoutez directement une commande saisie par l’équipe au tableau en direct." }), icon: ShoppingBag, submit: t("quick.order.submit", { en: "Send to order board", fr: "Envoyer au tableau" }) },
     menu: { title: t("quick.menu.title", { en: "Add a menu item", fr: "Ajouter un article" }), description: t("quick.menu.description", { en: "Create an operational item for the bilingual café catalogue.", fr: "Créez un article pour la carte bilingue du café." }), icon: Coffee, submit: t("quick.menu.submit", { en: "Add to menu", fr: "Ajouter à la carte" }) },
-    reservation: { title: t("quick.reservation.title", { en: "New reservation", fr: "Nouvelle réservation" }), description: t("quick.reservation.description", { en: "Add a phone or walk-in booking to today’s calendar.", fr: "Ajoutez une réservation téléphonique ou sur place au calendrier du jour." }), icon: CalendarDays, submit: t("quick.reservation.submit", { en: "Create reservation", fr: "Créer la réservation" }) },
     campaign: { title: t("quick.campaign.title", { en: "Create a campaign", fr: "Créer une campagne" }), description: t("quick.campaign.description", { en: "Reach the right guests with a timely message.", fr: "Contactez les bons clients avec un message au bon moment." }), icon: Megaphone, submit: t("quick.campaign.submit", { en: "Save campaign", fr: "Enregistrer la campagne" }) },
     qr: { title: t("quick.qr.title", { en: "Generate table QR", fr: "Générer le QR d’une table" }), description: t("quick.qr.description", { en: "Create a unique table marker. Scanning it starts a short-lived ordering session.", fr: "Créez un repère unique pour la table. Son scan démarre une session de commande temporaire." }), icon: QrCode, submit: t("quick.qr.submit", { en: "Prepare table QR", fr: "Préparer le QR de table" }) },
   }[type];
@@ -150,7 +146,7 @@ export function QuickCreateModal({ type, onClose, onSubmit, initialValues = {}, 
         <div className="form-hero"><Icon size={22} /><span>{t("quick.hero", { en: "Quick create", fr: "Création rapide" })}</span></div>
         {type === "order" && (
           <div className="form-grid">
-            <label><span>{t("common.table", { en: "Table", fr: "Table" })}</span><select value={form.table} onChange={update("table")}>{Array.from({ length: 11 }, (_, i) => <option key={i}>T{String(i + 1).padStart(2, "0")}</option>)}</select></label>
+            <label><span>{t("common.table", { en: "Table", fr: "Table" })}</span><select value={form.table} onChange={update("table")}>{tables.map((table) => <option key={table.id} value={table.id}>{table.id}</option>)}</select></label>
             <label><span>{t("common.item", { en: "Item", fr: "Article" })}</span><select value={form.item} onChange={update("item")}>{availableItems.map((item) => <option key={item.id} value={item.name}>{locale === "fr" ? item.nameFr || item.name : item.name}</option>)}</select></label>
             <label><span>{t("common.quantity", { en: "Quantity", fr: "Quantité" })}</span><input type="number" min="1" max="20" value={form.quantity} onChange={update("quantity")} /></label>
             <label><span>{t("common.payment", { en: "Payment", fr: "Paiement" })}</span><select value={form.payment} onChange={update("payment")}><option value="Pay at cashier">{t("payment.cashier", { en: "Pay at cashier", fr: "Payer à la caisse" })}</option><option value="Paid • Cash">{t("payment.cash", { en: "Paid • Cash", fr: "Payé • Espèces" })}</option><option value="Paid • Card">{t("payment.card", { en: "Paid • Card", fr: "Payé • Carte" })}</option></select></label>
@@ -168,15 +164,6 @@ export function QuickCreateModal({ type, onClose, onSubmit, initialValues = {}, 
             <p className="form-note span-2">{t("menu.languageNote", { en: "Leave a French field empty to reuse its English copy. You can refine either language later.", fr: "Laissez un champ français vide pour reprendre le texte anglais. Vous pourrez affiner les deux langues plus tard." })}</p>
           </div>
         )}
-        {type === "reservation" && (
-          <div className="form-grid">
-            <label className="span-2"><span>{t("reservation.guestName", { en: "Guest name", fr: "Nom du client" })}</span><input required autoFocus placeholder={t("reservation.fullName", { en: "Full name", fr: "Nom complet" })} value={form.name} onChange={update("name")} /></label>
-            <label><span>{t("common.date", { en: "Date", fr: "Date" })}</span><input required type="date" value={form.date} onChange={update("date")} /></label>
-            <label><span>{t("common.time", { en: "Time", fr: "Heure" })}</span><input required type="time" value={form.time} onChange={update("time")} /></label>
-            <label><span>{t("common.guests", { en: "Guests", fr: "Personnes" })}</span><input type="number" min="1" max="20" value={form.guests} onChange={update("guests")} /></label>
-            <label><span>{t("common.phone", { en: "Phone", fr: "Téléphone" })}</span><input placeholder="+216" value={form.phone} onChange={update("phone")} /></label>
-          </div>
-        )}
         {type === "campaign" && (
           <div className="form-grid">
             <label className="span-2"><span>{t("campaign.name", { en: "Campaign name", fr: "Nom de la campagne" })}</span><input required autoFocus placeholder={t("campaign.namePlaceholder", { en: "e.g. Weekend happy hour", fr: "ex. Offre du week-end" })} value={form.name} onChange={update("name")} /></label>
@@ -189,7 +176,7 @@ export function QuickCreateModal({ type, onClose, onSubmit, initialValues = {}, 
           <div className="qr-create-layout">
             <div className="qr-demo"><QrPattern /><span>{t("qr.permanent", { en: "Permanent table marker", fr: "Repère permanent de la table" })}</span></div>
             <div className="form-stack">
-              <label><span>{t("common.table", { en: "Table", fr: "Table" })}</span><select value={form.table} onChange={update("table")}>{Array.from({ length: 11 }, (_, i) => <option key={i}>T{String(i + 1).padStart(2, "0")}</option>)}</select></label>
+              <label><span>{t("common.table", { en: "Table", fr: "Table" })}</span><select value={form.table} onChange={update("table")}>{tables.map((table) => <option key={table.id} value={table.id}>{table.id}</option>)}</select></label>
               <label><span>{t("qr.session", { en: "Ordering session", fr: "Session de commande" })}</span><input value={t("qr.sessionValue", { en: "45-minute visit • starts on scan", fr: "Visite de 45 minutes • démarre au scan" })} readOnly /></label>
               <div className="form-note"><Zap size={16} /> {t("qr.sessionNote", { en: "Customer orders wait for staff acceptance; the device session is validated and expires automatically.", fr: "Les commandes clients attendent l’acceptation de l’équipe ; la session de l’appareil est validée puis expire automatiquement." })}</div>
             </div>

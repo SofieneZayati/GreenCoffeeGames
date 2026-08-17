@@ -1,6 +1,5 @@
 import {
   ArrowUpRight,
-  CalendarDays,
   CheckCircle2,
   ChevronRight,
   CircleDollarSign,
@@ -12,7 +11,6 @@ import {
   Plus,
   QrCode,
   ShoppingBag,
-  Sparkles,
   Trophy,
   UsersRound,
   WalletCards,
@@ -35,7 +33,6 @@ const overviewDictionary = { fr: {
   "Occupied": "Occupée",
   "Reserved": "Réservée",
   "Add menu item": "Ajouter à la carte",
-  "New reservation": "Nouvelle réservation",
   "Create table QR": "Créer un QR de table",
   "Send a campaign": "Envoyer une campagne",
   "Your daily pulse": "Votre activité du jour",
@@ -199,7 +196,7 @@ function MiniFloor({ tables, onOpen }) {
           </button>
         ))}
       </div>
-      <div className="floor-legend"><span><i className="available" />Available</span><span><i className="occupied" />Occupied</span><span><i className="reserved" />Reserved</span></div>
+      <div className="floor-legend"><span><i className="available" />Available</span><span><i className="occupied" />Occupied</span></div>
     </div>
     </StaffLocalized>
   );
@@ -207,12 +204,11 @@ function MiniFloor({ tables, onOpen }) {
 
 const quickActions = [
   { id: "menu", label: "Add menu item", icon: Coffee, tone: "sage" },
-  { id: "reservation", label: "New reservation", icon: CalendarDays, tone: "violet" },
   { id: "qr", label: "Create table QR", icon: QrCode, tone: "blue" },
   { id: "campaign", label: "Send a campaign", icon: MessageSquareText, tone: "orange" },
 ];
 
-export default function Overview({ orders, tables, reservations, onNavigate, onQuick, onAdvanceOrder, account }) {
+export default function Overview({ orders, tables, onNavigate, onQuick, onAdvanceOrder, account }) {
   const { locale } = useStaffLanguage();
   const isFr = locale === "fr";
   const occupied = tables.filter((table) => ["occupied", "ordering"].includes(table.status)).length;
@@ -274,7 +270,7 @@ export default function Overview({ orders, tables, reservations, onNavigate, onQ
             <div><span><WalletCards size={15} />Average order</span><strong>16.800 TND</strong></div>
             <div><span><Trophy size={15} />Top performer</span><strong>Aya • 42 orders</strong></div>
           </div>
-          <div className="flow-callout"><Sparkles size={17} /><span><strong>Service insight</strong> Schedule one extra barista from 19:00–21:00.</span></div>
+          <div className="flow-callout"><Clock3 size={17} /><span><strong>Shift note</strong> Schedule one extra barista from 19:00–21:00.</span></div>
         </Card>
 
         <Card className="orders-card span-7">
@@ -294,20 +290,6 @@ export default function Overview({ orders, tables, reservations, onNavigate, onQ
         <Card className="floor-card span-5">
           <SectionTitle title="Floor pulse" subtitle={`${occupied} of ${tables.length} tables in service`} action="Open map" onAction={() => onNavigate("floor")} />
           <MiniFloor tables={tables} onOpen={() => onNavigate("floor")} />
-        </Card>
-
-        <Card className="reservations-card span-4">
-          <SectionTitle title="Coming up" subtitle="Reservations & waitlist" action="Calendar" onAction={() => onNavigate("reservations")} />
-          <div className="reservation-timeline">
-            {reservations.slice(0, 3).map((reservation, index) => (
-              <article key={reservation.id}>
-                <time>{reservation.time}</time><span className={`timeline-node ${reservation.status}`} />
-                <div><strong>{reservation.name}</strong><p>{reservation.guests} {isFr ? "clients" : "guests"} • {reservation.table === "—" ? "Table unassigned" : reservation.table}</p></div>
-                <Avatar initials={reservation.initials} size="xs" tone={index + 2} />
-              </article>
-            ))}
-          </div>
-          <button className="waitlist-note" onClick={() => onNavigate("reservations")}><UsersRound size={16} /><span><strong>1 party on waitlist</strong><small>Estimated wait • 18 minutes</small></span><ChevronRight size={15} /></button>
         </Card>
 
         <Card className="bestsellers-card span-4">

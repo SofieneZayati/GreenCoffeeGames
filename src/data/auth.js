@@ -44,26 +44,26 @@ export const DEMO_ACCOUNTS = [
     initials: "MB",
     role: "customer",
     roleLabel: "Customer",
-    description: "Personal menu, orders, bookings and rewards",
+    description: "Personal menu, orders and rewards",
     color: "rose",
     points: 1280,
     tier: "Gold",
   },
 ];
 
-const allStaffViews = ["overview", "orders", "menu", "reservations", "floor", "customers", "marketing", "insights", "automation", "experiences", "settings"];
+const allStaffViews = ["overview", "orders", "menu", "floor", "customers", "marketing", "insights", "experiences", "settings"];
 
 export const ROLE_CONFIG = {
   owner: {
     defaultView: "overview",
     views: allStaffViews,
-    quickActions: ["order", "menu", "reservation", "qr", "campaign"],
+    quickActions: ["order", "menu", "qr", "campaign"],
     permissions: ["all"],
   },
   manager: {
     defaultView: "overview",
     views: allStaffViews.filter((view) => view !== "settings"),
-    quickActions: ["order", "menu", "reservation", "qr", "campaign"],
+    quickActions: ["order", "menu", "qr", "campaign"],
     permissions: ["operate", "manage_menu", "manage_guests", "manage_growth", "view_insights", "manage_events"],
   },
   barista: {
@@ -76,7 +76,7 @@ export const ROLE_CONFIG = {
     defaultView: "customer",
     views: [],
     quickActions: [],
-    permissions: ["own_profile", "own_orders", "own_reservations", "own_rewards"],
+    permissions: ["own_profile", "own_orders", "own_rewards"],
   },
 };
 

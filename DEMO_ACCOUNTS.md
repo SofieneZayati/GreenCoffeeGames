@@ -5,9 +5,9 @@ The project contains four focused demo accounts. Select any actor on the login s
 | Actor | Email | Password | Default view | Access |
 |---|---|---|---|---|
 | Owner — Sofiene Zayati | `sofiene@greencoffee.tn` | `GreenOwner26!` | Overview | Full operations, finance, growth, team, security, website, payments, exports and platform setup |
-| Manager — Malek Khemiri | `malek@greencoffee.tn` | `GreenManager26!` | Overview | Operations, menu, reservations, floor, customers, campaigns, insights, automations and events; no owner platform setup |
+| Manager — Malek Khemiri | `malek@greencoffee.tn` | `GreenManager26!` | Overview | Operations, menu, editable floor, customers, campaigns, insights and events; no owner platform setup |
 | Barista — Aya Mansour | `aya@greencoffee.tn` | `GreenBarista26!` | KDS orders | Live orders and menu availability; can move New → Preparing → Ready but cannot serve, create orders, edit products or view payment totals |
-| Customer — Mariem Ben Ali | `mariem@greencoffee.tn` | `GreenGuest26!` | Customer storefront | Menu/cart, table-session checkout, order tracking, bookings, rewards, events, favorites and profile; no staff shell is rendered |
+| Customer — Mariem Ben Ali | `mariem@greencoffee.tn` | `GreenGuest26!` | Customer storefront | Menu/cart, table-session checkout, order tracking, rewards, events, favorites and profile; no staff shell is rendered |
 
 The login screen also has a no-account table-ordering entry. It opens `#table` in guest mode; scanning/selecting a table creates the simulated short-lived device session.
 

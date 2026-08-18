@@ -1,3 +1,5 @@
+import { hydrateLoyaltyAccount } from "./loyalty";
+
 export const DEMO_ACCOUNTS = [
   {
     id: "owner",
@@ -86,7 +88,8 @@ export function authenticate(email, password) {
 }
 
 export function getAccount(accountId) {
-  return DEMO_ACCOUNTS.find((account) => account.id === accountId) || null;
+  const account = DEMO_ACCOUNTS.find((item) => item.id === accountId) || null;
+  return hydrateLoyaltyAccount(account);
 }
 
 export function getRoleConfig(account) {

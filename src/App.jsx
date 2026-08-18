@@ -6,12 +6,14 @@ import LoginPage from "./components/LoginPage";
 import ViewErrorBoundary from "./components/ViewErrorBoundary";
 import { usePersistentState } from "./hooks";
 import { authenticate, getAccount, getRoleConfig } from "./data/auth";
+import { awardOrderPoints } from "./data/loyalty";
 import { menuItemsSeed, ordersSeed, tablesSeed } from "./data/demoData";
 import Overview from "./views/Overview";
 import { FloorView, MenuView, OrdersView } from "./views/Operations";
 import { CustomersView, InsightsView, MarketingView } from "./views/Growth";
 import { ExperiencesView, SettingsView } from "./views/Tools";
 import { StaffLanguageProvider, useStaffLanguage } from "./context/StaffLanguageContext";
+import { useLoyaltyDemo } from "./useLoyaltyDemo";
 
 const CustomerPortal = lazy(() => import("./views/CustomerPortal"));
 
@@ -101,7 +103,19 @@ function AppContent() {
 
 function CustomerExperience(props) {
   const { t } = useStaffLanguage();
-  return <Suspense fallback={<div className="route-loading" role="status"><span>☕</span><strong>Green Coffee</strong><small>{t("loading.guestMenu", { en: "Opening the guest menu…", fr: "Ouverture de la carte…" })}</small></div>}><CustomerPortal {...props} /></Suspense>;
+  const loyalty = useLoyaltyDemo(props.account);
+  const flashPoints = Number(loyalty.flash?.points || 0);
+  const flashLabel = flashPoints < 0
+    ? `${flashPoints.toLocaleString()} points • ${loyalty.flash?.label || "Reward"}`
+    : `+${flashPoints.toLocaleString()} points • ${loyalty.flash?.sourceId || "Green Rewards"}`;
+  return (
+    <div className="customer-loyalty-runtime" ref={loyalty.rootRef} onClickCapture={loyalty.onClickCapture}>
+      <Suspense fallback={<div className="route-loading" role="status"><span>☕</span><strong>Green Coffee</strong><small>{t("loading.guestMenu", { en: "Opening the guest menu…", fr: "Ouverture de la carte…" })}</small></div>}>
+        <CustomerPortal {...props} account={loyalty.account} />
+      </Suspense>
+      {loyalty.flash && <div className="loyalty-points-flash" role="status"><span>🎁</span><span><strong>{flashPoints < 0 ? "Reward used" : "Green Rewards updated"}</strong><small>{flashLabel}</small></span></div>}
+    </div>
+  );
 }
 
 function Workspace({ account, onLogout, onSwitchAccount }) {
@@ -213,8 +227,22 @@ function Workspace({ account, onLogout, onSwitchAccount }) {
       return;
     }
     if (order.status === "ready") {
-      setOrders((current) => current.map((item) => item.id === orderId ? { ...item, status: "served", time: "just now", completedAt: new Date().toISOString() } : item));
-      showToast(t("toast.orderServed", { en: "{{id}} served and moved to order history", fr: "{{id}} servie et déplacée dans l’historique" }, { id: order.id }));
+      const loyalty = awardOrderPoints(order);
+      const completedAt = new Date().toISOString();
+      setOrders((current) => current.map((item) => item.id === orderId ? {
+        ...item,
+        status: "served",
+        time: "just now",
+        completedAt,
+        pointsEarned: loyalty?.pointsEarned || item.pointsEarned || 0,
+        loyaltyAwardedAt: loyalty?.awarded ? completedAt : item.loyaltyAwardedAt,
+      } : item));
+      showToast(loyalty?.awarded
+        ? t("toast.orderServedPoints", {
+          en: "{{id}} served • {{points}} loyalty points added",
+          fr: "{{id}} servie • {{points}} points fidélité ajoutés",
+        }, { id: order.id, points: loyalty.pointsEarned })
+        : t("toast.orderServed", { en: "{{id}} served and moved to order history", fr: "{{id}} servie et déplacée dans l’historique" }, { id: order.id }));
       return;
     }
     const nextStatus = order.status === "new" ? "making" : "ready";

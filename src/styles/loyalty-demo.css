@@ -1,0 +1,94 @@
+.customer-loyalty-runtime { min-height: 100vh; }
+
+.loyalty-points-flash {
+  position: fixed;
+  z-index: 1200;
+  top: 88px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border: 1px solid rgba(38, 91, 63, .18);
+  border-radius: 16px;
+  background: rgba(250, 253, 248, .96);
+  box-shadow: 0 18px 45px rgba(23, 54, 38, .16);
+  backdrop-filter: blur(14px);
+}
+
+.loyalty-points-flash > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 12px;
+  background: #e7f2e6;
+  font-size: 20px;
+}
+
+.loyalty-points-flash strong,
+.loyalty-points-flash small { display: block; }
+.loyalty-points-flash strong { font-size: 14px; }
+.loyalty-points-flash small { margin-top: 3px; color: #68736c; font-size: 12px; }
+
+.live-loyalty-activity {
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid rgba(32, 67, 47, .10);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(33, 55, 43, .06);
+}
+
+.live-loyalty-activity > header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.live-loyalty-activity > header span {
+  display: block;
+  margin-bottom: 4px;
+  color: #758078;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.live-loyalty-activity > header h3 { margin: 0; font-size: 19px; }
+.live-loyalty-activity > header > strong { color: #235b3b; font-size: 17px; }
+.live-loyalty-list { display: grid; gap: 8px; }
+.live-loyalty-list > p { margin: 0; color: #768078; font-size: 13px; }
+
+.live-loyalty-list article {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid rgba(41, 69, 52, .08);
+}
+
+.live-loyalty-list article:first-child { border-top: 0; }
+.live-loyalty-list article > b { font-size: 13px; }
+.live-loyalty-list article > b.earned { color: #247047; }
+.live-loyalty-list article > b.spent { color: #9b583d; }
+.live-loyalty-list article span strong,
+.live-loyalty-list article span small { display: block; }
+.live-loyalty-list article span strong { font-size: 13px; }
+.live-loyalty-list article span small { margin-top: 2px; color: #7d867f; font-size: 11px; }
+
+.reward-grid article:first-child button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+@media (max-width: 720px) {
+  .loyalty-points-flash { top: 76px; right: 16px; left: 16px; max-width: none; }
+  .live-loyalty-activity { margin-inline: 0; padding: 16px; }
+  .live-loyalty-list article { grid-template-columns: 78px 1fr; }
+}

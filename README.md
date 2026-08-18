@@ -6,10 +6,11 @@ A polished, responsive front-end concept for running a modern coffee shop. It tu
 
 - Live QR and staff-entered order board with New → Preparing → Ready → Served workflow
 - Barista/KDS display mode, order details, guest notes, payments, and receipts
-- Menu manager with the 53-entry real café catalogue, exact DT prices, availability, stock, product-appropriate modifiers, allergens, featured products, and AI copy suggestions
+- Menu manager with the 53-entry real café catalogue, exact DT prices, availability, stock, product-appropriate modifiers, allergens, and featured products
 - Editable venue-accurate floor map with add, remove, and drag controls, plus standard and PC tables, kitchen, service counter, Kids Park, entrances, table sessions, and staff acceptance
 - Customer CRM, profiles, preferences, receipt history, loyalty points, rewards wallet, birthdays, referrals, and VIP tiers
-- WhatsApp/email/push campaigns, customer segments, coupons, feedback QR, ratings, and AI review summaries
+- Simulated loyalty flow where served customer orders earn points, reward progress updates, points can be redeemed, and recent loyalty activity stays saved in the browser
+- WhatsApp/email/push campaigns, customer segments, coupons, feedback QR, and ratings
 - Revenue, order, product, QR-scan, customer-behaviour, and peak-hour analytics
 - A dedicated Games / Kids Park / Football Events experience with a 5 DT per-child park access item and capacity check-in preview
 - Website studio, public customer menu preview, light/dark themes, and clearly labelled concepts for payments, staff roles, audit, backups, deployment, and support
@@ -18,7 +19,7 @@ A polished, responsive front-end concept for running a modern coffee shop. It tu
 - Served orders remain in history instead of disappearing from shared demo data
 - Six optimized representative menu photographs shared across admin, analytics, login, and customer ordering
 
-See [FEATURE_MAP.md](./FEATURE_MAP.md) for the full source-feature mapping.
+See [FEATURE_MAP.md](./FEATURE_MAP.md) for the full source-feature mapping and [CLIENT_FEATURE_COMPARISON.md](./CLIENT_FEATURE_COMPARISON.md) for the simple client-facing feature notes.
 
 ## Demo accounts
 
@@ -60,11 +61,11 @@ The deployable output is written to `dist/`.
 
 ## Demo behaviour
 
-This project is a high-fidelity interactive front-end prototype. The signed-in account ID and the current device's verified table are stored in `sessionStorage`; no password is stored in the session. Shared shop data such as orders, menu availability, table states, floor positions, and theme is stored in browser `localStorage` so switching demo actors keeps the same café state.
+This project is a high-fidelity interactive front-end prototype. The signed-in account ID and the current device's verified table are stored in `sessionStorage`; no password is stored in the session. Shared shop data such as orders, menu availability, table states, floor positions, loyalty activity, and theme is stored in browser `localStorage` so switching demo actors keeps the same café state.
 
-For the client walkthrough, open the no-account table-ordering entry, switch between English and French, start the demo scanner, and scan/select a table. That scan creates the 45-minute device session; the customer can then customize products—including the 5 DT Kids Park access—and send an order for staff acceptance. A manager can enter a waiter order instead when a guest does not scan. Clearing the table revokes its previous device session.
+For the client walkthrough, sign in as Mariem, place a table order, then switch to a manager/barista flow and move the order through service. When a customer order is marked Served, the demo credits 10 loyalty points per TND, saves the new balance, and shows the activity when the customer returns. Anonymous table guests can order but do not automatically receive loyalty points.
 
-The bundled login, roles, and table-session checks are demo-only. A live release must create opaque table sessions server-side, validate them on every order, require staff acceptance of customer-submitted tickets, and enforce idle/absolute expiry, revocation, rate limits, duplicate-order protection, and an audit trail. Strict remote-order prevention additionally needs a rotating proof or another reliable on-site check; a photographed permanent QR alone cannot prove presence. Real authentication, authorization, tenant isolation, database storage, real-time sockets, messaging, payment providers, receipts, uploads, and production AI also require backend services and provider credentials.
+The bundled login, roles, loyalty, and table-session checks are demo-only. A live release must create opaque table sessions server-side, validate them on every order, require staff acceptance of customer-submitted tickets, and enforce idle/absolute expiry, revocation, rate limits, duplicate-order protection, and an audit trail. Strict remote-order prevention additionally needs a rotating proof or another reliable on-site check; a photographed permanent QR alone cannot prove presence. Real authentication, authorization, tenant isolation, database storage, real-time sockets, messaging, payment providers, receipts, uploads, and production loyalty accounting require backend services and provider credentials.
 
 ## Stack
 
